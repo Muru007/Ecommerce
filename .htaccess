@@ -1,0 +1,26 @@
+Options -Indexes
+RewriteEngine On
+RewriteRule ^manifest\.webmanifest$ manifest.php [L]
+RewriteRule ^product/([a-z0-9-]+)/?$ product.php?s=$1 [L,QSA]
+RewriteRule ^category/([a-z0-9-]+)/?$ shop.php?cat=$1 [L,QSA]
+<FilesMatch "^(config|lib|auth)\.php$">
+Require all denied
+</FilesMatch>
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType image/webp "access plus 1 month"
+ExpiresByType text/css "access plus 1 week"
+ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml
+</IfModule>
+AddType application/manifest+json .webmanifest
+<IfModule mod_headers.c>
+<FilesMatch "^(sw\.js|manifest\.webmanifest|manifest\.php|offline\.html)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>
+
+# Private session storage (carts + login last 30 days). Never serve it.
+RewriteRule ^sessions(/|$) - [F,L]
